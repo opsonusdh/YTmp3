@@ -50,13 +50,23 @@ jobs:
       env:
         JAVA_HOME: ${{ env.JAVA_HOME }}
 
-    - name: Pre-install stable build-tools 33.0.0 (workaround buildozer bug #2067)
+    - name: Find sdkmanager and pre-install stable build-tools 33.0.0
       run: |
-        export ANDROID_HOME=~/.buildozer/android/platform/android-sdk
-        export ANDROID_SDK_ROOT=~/.buildozer/android/platform/android-sdk
-        mkdir -p $ANDROID_HOME/.android
-        yes | $ANDROID_HOME/tools/bin/sdkmanager --licenses > /dev/null 2>&1 || true
-        $ANDROID_HOME/tools/bin/sdkmanager "build-tools;33.0.0" "platforms;android-33"
+        SDKMGR=$(find ~/.buildozer -name sdkmanager -type f 2>/dev/null | head -1)
+        if [ -z "$SDKMGR" ]; then
+          echo "ERROR: sdkmanager not found under ~/.buildozer"
+          find ~/.buildozer -type f -name "*.bat" -o -name "sdkmanager*" 2>/dev/null | head -20
+          exit 1
+        fi
+        echo "Found sdkmanager: $SDKMGR"
+        SDK_DIR=$(cd "$(dirname "$(dirname "$(dirname "$SDKMGR")")" && pwd)
+        echo "SDK root: $SDK_DIR"
+        export ANDROID_HOME="$SDK_DIR"
+        export ANDROID_SDK_ROOT="$SDK_DIR"
+        mkdir -p "$ANDROID_HOME/.android"
+        touch "$ANDROID_HOME/.android/repositories.cfg"
+        echo "Installing build-tools 33.0.0 and platforms android-33..."
+        yes | "$SDKMGR" --sdk_root="$SDK_DIR" "build-tools;33.0.0" "platforms;android-33"
       env:
         JAVA_HOME: ${{ env.JAVA_HOME }}
 
