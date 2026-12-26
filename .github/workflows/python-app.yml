@@ -52,7 +52,7 @@ jobs:
 
     - name: Pre-install stable build-tools (workaround buildozer bug #2067)
       run: |
-        ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager "build-tools;33.0.0"
+        yes | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager "build-tools;33.0.0"
       env:
         JAVA_HOME: ${{ env.JAVA_HOME }}
 
