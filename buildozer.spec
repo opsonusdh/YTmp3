@@ -11,12 +11,19 @@ source.include_exts = py,png,jpg,kv,atlas
 android.minapi  = 24
 android.api     = 33
 android.ndk     = 25c
+android.buildtools = 37.0.0
+
+# Accept Android SDK license (required for sdkmanager to download components)
+android.accept_sdk_license = True
 
 # REMOVED: android.add_src = ffmpeg
 #   android.add_src is a Java SOURCE directory flag, not a binary include.
 #   Pointing it at an ffmpeg binary folder did nothing useful and could
 #   corrupt the APK.  ffmpeg is not needed in this version — yt-dlp uses
 #   the Android player client which returns pre-muxed m4a streams.
+
+# ── Python-for-Android ────────────────────────────────────────────────────────
+p4a.branch = develop
 
 # ── Permissions ───────────────────────────────────────────────────────────────
 android.permissions = INTERNET,FOREGROUND_SERVICE,WAKE_LOCK
