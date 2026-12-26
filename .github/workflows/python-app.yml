@@ -43,16 +43,16 @@ jobs:
         python -m pip install --upgrade pip
         pip install buildozer cython virtualenv
 
-    - name: Download Android SDK, NDK, and p4a via buildozer
+    - name: Download Android SDK via buildozer (ignore _check_aidl failure)
       run: |
         touch main.py
-        buildozer android p4a -- --help
+        buildozer android p4a -- --help 2>&1 || true
       env:
         JAVA_HOME: ${{ env.JAVA_HOME }}
 
-    - name: Pre-install stable build-tools (workaround buildozer bug #2067)
+    - name: Pre-install stable build-tools 33.0.0 (workaround buildozer bug #2067)
       run: |
-        yes | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager "build-tools;33.0.0"
+        yes | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager "build-tools;33.0.0" "platforms;android-33"
       env:
         JAVA_HOME: ${{ env.JAVA_HOME }}
 

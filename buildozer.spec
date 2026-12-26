@@ -11,7 +11,7 @@ source.include_exts = py,png,jpg,kv,atlas
 android.minapi  = 24
 android.api     = 33
 android.ndk     = 25c
-android.buildtools = 37.0.0
+android.buildtools = 33.0.0
 
 # Accept Android SDK license (required for sdkmanager to download components)
 android.accept_sdk_license = True
