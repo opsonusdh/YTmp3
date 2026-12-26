@@ -16,6 +16,12 @@ android.buildtools = 33.0.0
 # Accept Android SDK license (required for sdkmanager to download components)
 android.accept_sdk_license = True
 
+# Skip SDK update to avoid buildozer bug #2067:
+# buildozer parses '38.0.0-rc2' as '38.0.0rc2', then tries to install
+# 'build-tools;38.0.0rc2' which doesn't exist → 'Aidl not found'
+# With skip_update = True, buildozer uses pre-installed build-tools 33.0.0
+android.skip_update = True
+
 # REMOVED: android.add_src = ffmpeg
 #   android.add_src is a Java SOURCE directory flag, not a binary include.
 #   Pointing it at an ffmpeg binary folder did nothing useful and could

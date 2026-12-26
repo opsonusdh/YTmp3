@@ -52,7 +52,11 @@ jobs:
 
     - name: Pre-install stable build-tools 33.0.0 (workaround buildozer bug #2067)
       run: |
-        yes | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager "build-tools;33.0.0" "platforms;android-33"
+        export ANDROID_HOME=~/.buildozer/android/platform/android-sdk
+        export ANDROID_SDK_ROOT=~/.buildozer/android/platform/android-sdk
+        mkdir -p $ANDROID_HOME/.android
+        yes | $ANDROID_HOME/tools/bin/sdkmanager --licenses > /dev/null 2>&1 || true
+        $ANDROID_HOME/tools/bin/sdkmanager "build-tools;33.0.0" "platforms;android-33"
       env:
         JAVA_HOME: ${{ env.JAVA_HOME }}
 
