@@ -1,4 +1,4 @@
-import!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 YTMusicPlayer — Background YouTube music player for Android
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -93,18 +93,8 @@ if platform == 'android':
         pass
 
 
-def _get_ffmpeg_path() -> str:
-    """Return path to ffmpeg binary; never raises."""
-    if platform == 'android':
-        try:
-            from android.storage import app_storage_path  # type: ignore
-            return os.path.join(app_storage_path(), 'ffmpeg')
-        except Exception:
-            return "/storage/emulated/0/Ytmp3/"
-    return 'ffmpeg'   # system PATH on desktop / safe fallback on Android
-
-
-FFMPEG_PATH = _get_ffmpeg_path()   # safe: function never raises
+# ffmpeg removed — yt-dlp now extracts direct CDN stream URLs
+# that Android MediaPlayer plays natively. No conversion needed.
 
 # ─────────────────────────────────────────────
 #  PALETTE  (AMOLED dark)
@@ -375,8 +365,12 @@ class AudioPlayer:
             'quiet': True,
             'no_warnings': True,
             'noplaylist': True,
-            'format': 'bestaudio',  # ← Get best audio (m4a/audio stream)
+            'format': 'bestaudio[ext=m4a]/bestaudio/best',
             'skip_download': True,   # ← Don't download, just extract URL
+            'player_client': ['android', 'web'],  # Android-compatible stream URLs
+            'http_headers': {
+                'User-Agent': 'com.google.android.apps.youtube.music/1.0 (Linux; U; Android)',
+            },
             'logger': BufferLogger(),
         }
 
@@ -648,6 +642,16 @@ class PlayerBar(BoxLayout):
 # ═══════════════════════════════════════════════
 #  QUEUE PANEL
 # ═══════════════════════════════════════════════
+class QueueRow(ButtonBehavior, BoxLayout):
+    def __init__(self, on_press, **kw):
+        super().__init__(**kw)
+        self._on_press = on_press
+
+    def on_press(self):
+        if self._on_press:
+            self._on_press(self)
+
+
 class QueuePanel(BoxLayout):
     def __init__(self, player: AudioPlayer, **kw):
         super().__init__(orientation='vertical', **kw)
@@ -674,9 +678,12 @@ class QueuePanel(BoxLayout):
             return
         for i, track in enumerate(queue):
             active = (i == current_idx)
-            row = BoxLayout(orientation='horizontal',
-                            size_hint_y=None, height=dp(48),
-                            padding=[dp(8), 0], spacing=dp(6))
+            row = QueueRow(
+                on_press=lambda r, i=i: self._player.play_index(i),
+                orientation='horizontal',
+                size_hint_y=None, height=dp(48),
+                padding=[dp(8), 0], spacing=dp(6),
+            )
             attach_bg(row, C_ELEVATED if active else C_SURFACE)
             row.add_widget(lbl(str(i + 1), size=11,
                                color=C_ACCENT if active else C_GREY,
@@ -685,13 +692,7 @@ class QueuePanel(BoxLayout):
                                color=C_WHITE if active else C_GREY))
             row.add_widget(lbl(track.get('duration', ''), size=11, color=C_GREY,
                                size_hint_x=None, width=dp(44), halign='right'))
-            idx = i
-            row.bind(on_touch_down=lambda w, t, i=idx: self._jump(w, t, i))
             self._list_box.add_widget(row)
-
-    def _jump(self, widget, touch, idx):
-        if widget.collide_point(*touch.pos):
-            self._player.play_index(idx)
 
 
 # ═══════════════════════════════════════════════
