@@ -26,14 +26,12 @@ jobs:
 
     - name: Install system dependencies
       run: |
-        sudo apt update
-        sudo apt install -y \
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq \
           git zip unzip \
-          autoconf automake libtool libtool-bin pkg-config \
-          zlib1g-dev libncurses5 libncursesw5 \
-          libncurses5-dev libncursesw5-dev \
-          cmake libffi-dev libssl-dev \
-          gettext lld m4 libltdl-dev \
+          autoconf automake libtool pkg-config \
+          zlib1g-dev libncurses5-dev libffi-dev libssl-dev \
+          cmake gettext lld m4 libltdl-dev \
           libxml2-dev libxslt1-dev patch libsqlite3-dev
 
     - name: Install Python dependencies
