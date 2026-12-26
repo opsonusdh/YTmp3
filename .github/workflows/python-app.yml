@@ -7,6 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
 
     steps:
     - name: Checkout repository
@@ -17,23 +18,31 @@ jobs:
       with:
         python-version: '3.10'
 
+    - name: Set up Java 17
+      id: java
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+
+    - name: Set up Android SDK + NDK
+      id: android
+      uses: android-actions/setup-android@v3
+
     # ─────────────────────────────────────────────
-    # Install system dependencies (The Updated Version)
+    # Install system dependencies
     # ─────────────────────────────────────────────
     - name: Install system dependencies
       run: |
         sudo apt update
         sudo apt install -y \
-          git zip unzip openjdk-17-jdk \
+          git zip unzip \
           autoconf automake libtool libtool-bin pkg-config \
-          zlib1g-dev libncurses6 libncursesw6 \
+          zlib1g-dev libncurses5 libncursesw5 \
           libncurses5-dev libncursesw5-dev \
           cmake libffi-dev libssl-dev \
           gettext lld m4 libltdl-dev \
           libxml2-dev libxslt1-dev patch libsqlite3-dev
-        
-        # The Secret Sauce: Tell the system that 'python3.10' is just 'python'
-        sudo ln -sf $(which python) /usr/local/bin/python3.10
 
     # ─────────────────────────────────────────────
     # Install Python dependencies
@@ -41,20 +50,24 @@ jobs:
     - name: Install Python dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install buildozer cython==0.29.33 virtualenv
+        pip install buildozer cython virtualenv
 
     # ─────────────────────────────────────────────
-    # Build APK (With Environment Cleanup)
+    # Build APK
     # ─────────────────────────────────────────────
     - name: Build APK
       run: |
-        # Unset system Android paths to prevent Buildozer from getting confused
-        unset ANDROID_HOME
-        unset ANDROID_SDK_ROOT
-        unset ANDROID_NDK_HOME
-        unset ANDROID_NDK_ROOT
-        
+        echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+        echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME"
+        echo "JAVA_HOME=$JAVA_HOME"
         yes | buildozer android debug
+      env:
+        ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
+        ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
+        ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
+        ANDROID_NDK: ${{ env.ANDROID_NDK_HOME }}
+        ANDROID_NDK_LATEST_HOME: ${{ env.ANDROID_NDK_HOME }}
+        JAVA_HOME: ${{ env.JAVA_HOME }}
 
     # ─────────────────────────────────────────────
     # Upload artifact
