@@ -40,7 +40,7 @@ android.permissions = INTERNET,FOREGROUND_SERVICE,WAKE_LOCK
 requirements = python3, kivy==2.3.0, yt_dlp, certifi, urllib3, idna, charset-normalizer
 
 # ── Architecture ──────────────────────────────────────────────────────────────
-android.arch    = arm64-v8a
+android.archs   = arm64-v8a
 orientation     = portrait
 
 # ── Build settings ────────────────────────────────────────────────────────────
