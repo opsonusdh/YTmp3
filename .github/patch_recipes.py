@@ -8,6 +8,14 @@ def patch_libthorvg(recipe_path):
     with open(recipe_path, 'r') as f:
         content = f.read()
     
+    # Fix 0: Add 'info' import if not present
+    if 'from pythonforandroid.logger import shprint' in content and 'info' not in content.split('from pythonforandroid.logger import')[1].split('\n')[0]:
+        content = content.replace(
+            'from pythonforandroid.logger import shprint',
+            'from pythonforandroid.logger import shprint, info'
+        )
+        print("Added 'info' import to libthorvg recipe")
+    
     # Fix 1: Handle empty glob for clang_lib_dir in build_arch
     old_clang = '''            # clang version directory is variable, so glob it
             pattern = join(self.ctx.ndk.llvm_prebuilt_dir, "lib/clang/*/lib/linux", lib_arch)
@@ -70,7 +78,13 @@ def patch_pyjnius(recipe_path):
     elif 'version = "1.9.0"' in content:
         print("pyjnius already at 1.9.0")
     else:
-        print("WARNING: pyjnius version pattern not found")
+        # Try to find any version pattern
+        import re
+        match = re.search(r'version\s*=\s*["\']([^"\']+)["\']', content)
+        if match:
+            print(f"WARNING: pyjnius version pattern not found, current version: {match.group(1)}")
+        else:
+            print("WARNING: pyjnius version pattern not found")
 
 if __name__ == "__main__":
     base = "/home/runner/work/YTmp3/YTmp3/.buildozer/android/platform/python-for-android/pythonforandroid/recipes"
