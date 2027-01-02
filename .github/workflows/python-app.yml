@@ -43,7 +43,7 @@ jobs:
         python -m pip install --upgrade pip
         pip install buildozer cython virtualenv
 
-    - name: Download Android SDK via buildozer (triggers SDK download)
+    - name: Download Android SDK via buildozer (triggers SDK/NDK download)
       run: |
         touch main.py
         buildozer android p4a -- --help 2>&1 || true
@@ -52,8 +52,6 @@ jobs:
 
     - name: Pre-install stable build-tools 33.0.0 and platform android-33
       run: |
-        # Buildozer downloads SDK to ~/.buildozer/android/platform/android-sdk
-        # Find sdkmanager under that tree and pre-install stable build-tools/platform
         SDKMGR=$(find ~/.buildozer -name sdkmanager -type f 2>/dev/null | head -1)
         if [ -z "$SDKMGR" ]; then
           echo "ERROR: sdkmanager not found under ~/.buildozer"
@@ -61,7 +59,8 @@ jobs:
           exit 1
         fi
         echo "Found sdkmanager: $SDKMGR"
-        SDK_DIR=$(cd "$(dirname "$(dirname "$(dirname "$SDKMGR")")" && pwd)
+        # sdkmanager is at .../tools/bin/sdkmanager, SDK root is 3 dirs up
+        SDK_DIR=$(dirname "$(dirname "$(dirname "$SDKMGR")")")
         echo "SDK root: $SDK_DIR"
         export ANDROID_HOME="$SDK_DIR"
         export ANDROID_SDK_ROOT="$SDK_DIR"
