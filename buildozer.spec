@@ -23,16 +23,16 @@ android.accept_sdk_license = True
 android.skip_update = True
 
 # ── Python-for-Android ────────────────────────────────────────────────────────
-# Pin to a stable release tag that works with kivy 2.3.x
-p4a.tag = 2024.10.15
+# Use master branch for up-to-date recipes (release tags pin old pyjnius/kivy)
+p4a.branch = master
 
 # ── Permissions ───────────────────────────────────────────────────────────────
 android.permissions = INTERNET,FOREGROUND_SERVICE,WAKE_LOCK
 
 # ── Requirements ──────────────────────────────────────────────────────────────
-# kivy 2.3.1 has fixes for SDL2 compilation with newer NDKs
-# charset-normalizer is a transitive dep of requests; omit to avoid wheel issues on Python 3.14
-requirements = python3, kivy==2.3.1, yt_dlp, certifi, urllib3, idna
+# kivy 2.3.0 compiles cleanly with current NDK; 2.3.1 has SDL2 C errors
+# charset-normalizer is a transitive dep of requests; omit to avoid wheel issues on Py3.14
+requirements = python3, kivy==2.3.0, yt_dlp, certifi, urllib3, idna
 
 # ── Architecture ──────────────────────────────────────────────────────────────
 android.archs   = arm64-v8a
