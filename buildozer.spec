@@ -24,7 +24,7 @@ android.skip_update = True
 
 # ── Python-for-Android ────────────────────────────────────────────────────────
 # Pin to a stable release tag that works with kivy 2.3.x
-p4a.tag = 2024.06.16
+p4a.tag = 2024.10.15
 
 # ── Permissions ───────────────────────────────────────────────────────────────
 android.permissions = INTERNET,FOREGROUND_SERVICE,WAKE_LOCK
