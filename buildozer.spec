@@ -22,22 +22,16 @@ android.accept_sdk_license = True
 # With skip_update = True, buildozer uses pre-installed build-tools 33.0.0
 android.skip_update = True
 
-# REMOVED: android.add_src = ffmpeg
-#   android.add_src is a Java SOURCE directory flag, not a binary include.
-#   Pointing it at an ffmpeg binary folder did nothing useful and could
-#   corrupt the APK.  ffmpeg is not needed in this version — yt-dlp uses
-#   the Android player client which returns pre-muxed m4a streams.
-
 # ── Python-for-Android ────────────────────────────────────────────────────────
-p4a.branch = master
+# Pin to a stable release tag that works with kivy 2.3.x
+p4a.tag = 2024.06.16
 
 # ── Permissions ───────────────────────────────────────────────────────────────
 android.permissions = INTERNET,FOREGROUND_SERVICE,WAKE_LOCK
 
 # ── Requirements ──────────────────────────────────────────────────────────────
-# REMOVED: lxml  — we never import it; html.parser is built-in.
-#          lxml needs C compilation which is finicky in p4a and unnecessary.
-requirements = python3, kivy==2.3.0, yt_dlp, certifi, urllib3, idna, charset-normalizer
+# kivy 2.3.1 has fixes for SDL2 compilation with newer NDKs
+requirements = python3, kivy==2.3.1, yt_dlp, certifi, urllib3, idna, charset-normalizer
 
 # ── Architecture ──────────────────────────────────────────────────────────────
 android.archs   = arm64-v8a
@@ -47,8 +41,3 @@ orientation     = portrait
 [buildozer]
 log_level  = 2
 warn_on_root = 1
-
-# REMOVED the ydl_opts = { ... } block that was here.
-# buildozer.spec is an INI file — Python dict literals in it are invalid
-# and caused the parser to produce wrong build settings.
-# yt-dlp options belong in main.py, not in buildozer.spec.
