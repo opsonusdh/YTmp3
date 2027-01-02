@@ -43,6 +43,13 @@ jobs:
         python -m pip install --upgrade pip
         pip install buildozer cython virtualenv
 
+    - name: Download Android SDK via buildozer (triggers SDK download)
+      run: |
+        touch main.py
+        buildozer android p4a -- --help 2>&1 || true
+      env:
+        JAVA_HOME: ${{ env.JAVA_HOME }}
+
     - name: Pre-install stable build-tools 33.0.0 and platform android-33
       run: |
         # Buildozer downloads SDK to ~/.buildozer/android/platform/android-sdk
