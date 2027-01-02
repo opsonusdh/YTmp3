@@ -23,9 +23,19 @@ android.accept_sdk_license = True
 android.skip_update = True
 
 # ── Python-for-Android ────────────────────────────────────────────────────────
-# Use develop branch (has libthorvg recipe) with local overrides for pyjnius & libthorvg
+# Use develop branch (has working recipes from Dec 2026) with setup_commands to patch libthorvg
 p4a.branch = develop
-p4a.recipes_path = p4a_recipes
+p4a.setup_commands = |
+    # Fix libthorvg recipe: handle empty glob for clang_lib_dir
+    RECIPE=/home/runner/work/YTmp3/YTmp3/.buildozer/android/platform/python-for-android/pythonforandroid/recipes/libthorvg/__init__.py
+    sed -i 's/clang_lib_dir = glob(pattern)\[0\]/matches = glob(pattern); clang_lib_dir = matches[0] if matches else None/' "$RECIPE"
+    sed -i '/clang_lib_dir = matches\[0\] if matches else None/a\        if not clang_lib_dir:\n            import os\n            pattern = os.path.join(build_dir, \"build\", \"install\", \"lib\", \"clang\", \"*\", \"lib\")\n            matches = glob.glob(pattern)\n            clang_lib_dir = matches[0] if matches else None' "$RECIPE"
+    sed -i '/clang_lib_dir = matches\[0\] if matches else None/a\        if not clang_lib_dir:\n            pattern = os.path.join(build_dir, \"**\", \"lib\", \"clang\", \"*\", \"lib\")\n            matches = glob.glob(pattern, recursive=True)\n            clang_lib_dir = matches[0] if matches else None' "$RECIPE"
+    sed -i '/clang_lib_dir = matches\[0\] if matches else None/a\        if not clang_lib_dir:\n            return' "$RECIPE"
+    # Fix pyjnius version from 1.7.0 to 1.9.0
+    RECIPE2=/home/runner/work/YTmp3/YTmp3/.buildozer/android/platform/python-for-android/pythonforandroid/recipes/pyjnius/__init__.py
+    sed -i 's/version = .1.7.0./version = \"1.9.0\"/' "$RECIPE2"
+    sed -i 's/version = .1.7.0./version = \"1.9.0\"/' "$RECIPE2"
 
 # ── Permissions ───────────────────────────────────────────────────────────────
 android.permissions = INTERNET,FOREGROUND_SERVICE,WAKE_LOCK
