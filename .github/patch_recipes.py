@@ -44,7 +44,7 @@ def patch_libthorvg(recipe_path):
     def install_libraries(self, arch):
         """Copy only libraries that were actually built."""
         from pythonforandroid.logger import info
-        libs_dir = self.get_libs_dir(arch.arch)
+        libs_dir = self.ctx.get_libs_dir(arch.arch)
         ensure_dir(libs_dir)
         for lib_name, lib_path in self.built_libraries.items():
             src = join(self.get_build_dir(arch.arch), lib_path, lib_name)
