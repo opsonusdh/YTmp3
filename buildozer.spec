@@ -23,8 +23,9 @@ android.accept_sdk_license = True
 android.skip_update = True
 
 # ── Python-for-Android ────────────────────────────────────────────────────────
-# Use master branch for up-to-date recipes (release tags pin old pyjnius/kivy)
-p4a.tag = 2024.08.08
+# Use master branch for up-to-date recipes, with local override for pyjnius
+p4a.branch = master
+p4a.recipes_path = p4a_recipes
 
 # ── Permissions ───────────────────────────────────────────────────────────────
 android.permissions = INTERNET,FOREGROUND_SERVICE,WAKE_LOCK
