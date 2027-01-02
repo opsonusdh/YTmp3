@@ -50,88 +50,9 @@ jobs:
       env:
         JAVA_HOME: ${{ env.JAVA_HOME }}
 
-    - name: Write recipe patch script
-      run: |
-        cat > /tmp/patch_recipes.py << 'SCRIPTEOF'
-        import sys, os
-        base = "/home/runner/work/YTmp3/YTmp3/.buildozer/android/platform/python-for-android/pythonforandroid/recipes"
-
-        # Patch libthorvg
-        libthorvg = os.path.join(base, "libthorvg", "__init__.py")
-        with open(libthorvg, 'r') as f:
-            content = f.read()
-
-        # Fix 1: handle empty glob for clang_lib_dir
-        old_clang = '''            # clang version directory is variable, so glob it
-            pattern = join(self.ctx.ndk.llvm_prebuilt_dir, "lib/clang/*/lib/linux", lib_arch)
-            clang_lib_dir = glob(pattern)[0]
-            libomp = join(clang_lib_dir, "libomp.so")
-            shprint(sh.cp, libomp, join("install", "lib"))'''
-
-        new_clang = '''            # clang version directory is variable, so glob it
-            pattern = join(self.ctx.ndk.llvm_prebuilt_dir, "lib/clang/*/lib/linux", lib_arch)
-            matches = glob(pattern)
-            if not matches:
-                info(f"clang lib directory not found for {lib_arch}, skipping libomp copy")
-            else:
-                clang_lib_dir = matches[0]
-                libomp = join(clang_lib_dir, "libomp.so")
-                shprint(sh.cp, libomp, join("install", "lib"))'''
-
-        if old_clang in content:
-            content = content.replace(old_clang, new_clang)
-            print("Patched libthorvg clang_lib_dir glob handling")
-        else:
-            print("WARNING: libthorvg clang_lib_dir pattern not found")
-
-        # Fix 2: add custom install_libraries that skips missing files
-        install_libraries_method = '''
-    def install_libraries(self, arch):
-        """Copy only libraries that were actually built."""
-        from pythonforandroid.logger import info
-        libs_dir = self.get_libs_dir(arch.arch)
-        ensure_dir(libs_dir)
-        for lib_name, lib_path in self.built_libraries.items():
-            src = join(self.get_build_dir(arch.arch), lib_path, lib_name)
-            if os.path.exists(src):
-                shprint(sh.cp, src, libs_dir)
-            else:
-                info(f"Skipping missing library: {lib_name} (expected at {src})")
-'''
-
-        insert_marker = '\nrecipe = LibThorVGRecipe()'
-        if insert_marker in content:
-            content = content.replace(insert_marker, install_libraries_method + insert_marker)
-            print("Added custom install_libraries method to libthorvg")
-        else:
-            print("WARNING: Could not find insertion point for install_libraries")
-
-        with open(libthorvg, 'w') as f:
-            f.write(content)
-
-        # Patch pyjnius
-        pyjnius = os.path.join(base, "pyjnius", "__init__.py")
-        with open(pyjnius, 'r') as f:
-            content2 = f.read()
-
-        if 'version = "1.7.0"' in content2:
-            content2 = content2.replace('version = "1.7.0"', 'version = "1.9.0"')
-            with open(pyjnius, 'w') as f:
-                f.write(content2)
-            print("Patched pyjnius version to 1.9.0")
-        elif 'version = "1.9.0"' in content2:
-            print("pyjnius already at 1.9.0")
-        else:
-            print("WARNING: pyjnius version pattern not found")
-
-        print("All patches applied successfully")
-        SCRIPTEOF
-      env:
-        JAVA_HOME: ${{ env.JAVA_HOME }}
-
     - name: Patch p4a recipes (fix libthorvg glob, pyjnius version, install_libraries)
       run: |
-        python3 /tmp/patch_recipes.py
+        python3 .github/patch_recipes.py
       env:
         JAVA_HOME: ${{ env.JAVA_HOME }}
 
