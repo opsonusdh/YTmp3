@@ -31,7 +31,8 @@ android.permissions = INTERNET,FOREGROUND_SERVICE,WAKE_LOCK
 
 # ── Requirements ──────────────────────────────────────────────────────────────
 # kivy 2.3.1 has fixes for SDL2 compilation with newer NDKs
-requirements = python3, kivy==2.3.1, yt_dlp, certifi, urllib3, idna, charset-normalizer
+# charset-normalizer is a transitive dep of requests; omit to avoid wheel issues on Python 3.14
+requirements = python3, kivy==2.3.1, yt_dlp, certifi, urllib3, idna
 
 # ── Architecture ──────────────────────────────────────────────────────────────
 android.archs   = arm64-v8a
