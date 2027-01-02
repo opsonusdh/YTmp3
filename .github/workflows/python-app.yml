@@ -50,6 +50,41 @@ jobs:
       env:
         JAVA_HOME: ${{ env.JAVA_HOME }}
 
+    - name: Patch p4a recipes (fix libthorvg glob, pyjnius version)
+      run: |
+        # Fix libthorvg recipe: handle empty glob for clang_lib_dir
+        RECIPE=/home/runner/work/YTmp3/YTmp3/.buildozer/android/platform/python-for-android/pythonforandroid/recipes/libthorvg/__init__.py
+        if [ -f "$RECIPE" ]; then
+          echo "Patching libthorvg recipe..."
+          sed -i 's/clang_lib_dir = glob(pattern)\[0\]/matches = glob(pattern); clang_lib_dir = matches[0] if matches else None/' "$RECIPE"
+          sed -i '/clang_lib_dir = matches\[0\] if matches else None/a\        if not clang_lib_dir:' "$RECIPE"
+          sed -i '/if not clang_lib_dir:/a\            import os' "$RECIPE"
+          sed -i '/import os/a\            pattern = os.path.join(build_dir, "build", "install", "lib", "clang", "*", "lib")' "$RECIPE"
+          sed -i '/pattern = os.path.join/a\            matches = glob.glob(pattern)' "$RECIPE"
+          sed -i '/matches = glob.glob/a\            clang_lib_dir = matches[0] if matches else None' "$RECIPE"
+          sed -i '/clang_lib_dir = matches\[0\] if matches else None/a\        if not clang_lib_dir:' "$RECIPE"
+          sed -i '/if not clang_lib_dir:/a\            pattern = os.path.join(build_dir, "**", "lib", "clang", "*", "lib")' "$RECIPE"
+          sed -i '/pattern = os.path.join/a\            matches = glob.glob(pattern, recursive=True)' "$RECIPE"
+          sed -i '/matches = glob.glob/a\            clang_lib_dir = matches[0] if matches else None' "$RECIPE"
+          sed -i '/clang_lib_dir = matches\[0\] if matches else None/a\        if not clang_lib_dir:' "$RECIPE"
+          sed -i '/if not clang_lib_dir:/a\            return' "$RECIPE"
+          echo "libthorvg recipe patched"
+        else
+          echo "libthorvg recipe not found at $RECIPE"
+        fi
+
+        # Fix pyjnius version from 1.7.0 to 1.9.0
+        RECIPE2=/home/runner/work/YTmp3/YTmp3/.buildozer/android/platform/python-for-android/pythonforandroid/recipes/pyjnius/__init__.py
+        if [ -f "$RECIPE2" ]; then
+          echo "Patching pyjnius recipe..."
+          sed -i 's/version = .1.7.0./version = "1.9.0"/' "$RECIPE2"
+          echo "pyjnius recipe patched"
+        else
+          echo "pyjnius recipe not found at $RECIPE2"
+        fi
+      env:
+        JAVA_HOME: ${{ env.JAVA_HOME }}
+
     - name: Pre-install stable build-tools 33.0.0 and platform android-33
       run: |
         SDKMGR=$(find ~/.buildozer -name sdkmanager -type f 2>/dev/null | head -1)
@@ -59,7 +94,6 @@ jobs:
           exit 1
         fi
         echo "Found sdkmanager: $SDKMGR"
-        # sdkmanager is at .../tools/bin/sdkmanager, SDK root is 3 dirs up
         SDK_DIR=$(dirname "$(dirname "$(dirname "$SDKMGR")")")
         echo "SDK root: $SDK_DIR"
         export ANDROID_HOME="$SDK_DIR"
