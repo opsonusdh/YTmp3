@@ -23,8 +23,8 @@ android.accept_sdk_license = True
 android.skip_update = True
 
 # ── Python-for-Android ────────────────────────────────────────────────────────
-# Use master branch for up-to-date recipes, with local override for pyjnius
-p4a.branch = master
+# Use develop branch (has libthorvg recipe) with local overrides for pyjnius & libthorvg
+p4a.branch = develop
 p4a.recipes_path = p4a_recipes
 
 # ── Permissions ───────────────────────────────────────────────────────────────
