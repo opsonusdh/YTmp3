@@ -50,12 +50,13 @@ jobs:
       env:
         JAVA_HOME: ${{ env.JAVA_HOME }}
 
-    - name: Patch p4a recipes (fix libthorvg glob, pyjnius version)
+    - name: Patch p4a recipes (fix libthorvg glob, pyjnius version, install_libraries)
       run: |
         # Fix libthorvg recipe: handle empty glob for clang_lib_dir
         RECIPE=/home/runner/work/YTmp3/YTmp3/.buildozer/android/platform/python-for-android/pythonforandroid/recipes/libthorvg/__init__.py
         if [ -f "$RECIPE" ]; then
           echo "Patching libthorvg recipe..."
+          # Fix 1: handle empty glob for clang_lib_dir
           sed -i 's/clang_lib_dir = glob(pattern)\[0\]/matches = glob(pattern); clang_lib_dir = matches[0] if matches else None/' "$RECIPE"
           sed -i '/clang_lib_dir = matches\[0\] if matches else None/a\        if not clang_lib_dir:' "$RECIPE"
           sed -i '/if not clang_lib_dir:/a\            import os' "$RECIPE"
@@ -68,6 +69,19 @@ jobs:
           sed -i '/matches = glob.glob/a\            clang_lib_dir = matches[0] if matches else None' "$RECIPE"
           sed -i '/clang_lib_dir = matches\[0\] if matches else None/a\        if not clang_lib_dir:' "$RECIPE"
           sed -i '/if not clang_lib_dir:/a\            return' "$RECIPE"
+          
+          # Fix 2: patch install_libraries to only copy existing files
+          sed -i '/def install_libraries/,/^[[:space:]]*def /{
+            /def install_libraries/{
+              n
+              :loop
+              /shprint(sh.cp/{
+                s/shprint(sh.cp, \*args)/for lib in args:\n            if os.path.exists(lib):\n                shprint(sh.cp, lib, self.get_libs_dir(arch))\n            else:\n                info("Skipping missing lib: " + lib)/
+              }
+              /^[[:space:]]*def /!b loop
+            }
+          }' "$RECIPE"
+          
           echo "libthorvg recipe patched"
         else
           echo "libthorvg recipe not found at $RECIPE"
