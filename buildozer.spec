@@ -24,7 +24,7 @@ android.skip_update = True
 
 # ── Python-for-Android ────────────────────────────────────────────────────────
 # Use master branch for up-to-date recipes (release tags pin old pyjnius/kivy)
-p4a.branch = master
+p4a.tag = 2024.08.08
 
 # ── Permissions ───────────────────────────────────────────────────────────────
 android.permissions = INTERNET,FOREGROUND_SERVICE,WAKE_LOCK
