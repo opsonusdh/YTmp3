@@ -29,7 +29,7 @@ android.skip_update = True
 #   the Android player client which returns pre-muxed m4a streams.
 
 # ── Python-for-Android ────────────────────────────────────────────────────────
-p4a.branch = develop
+p4a.branch = master
 
 # ── Permissions ───────────────────────────────────────────────────────────────
 android.permissions = INTERNET,FOREGROUND_SERVICE,WAKE_LOCK
